@@ -62,14 +62,41 @@ export default function HistoryPage() {
                     </div>
                 ) : (
                     <div className="space-y-4">
-                        {predictions.map((pred) => (
-                            <PredictionCard
-                                key={pred.id}
-                                date={pred.created_at}
-                                cropName={pred.crops?.crop_name || 'Unknown Crop'}
-                                disease={pred.predicted_disease}
-                                confidence={pred.confidence}
-                            />
+                        {predictions.map((prediction) => (
+                            <div key={prediction.id} className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex gap-4">
+                                {prediction.image_url && prediction.image_url !== 'api_uploaded_image' ? (
+                                    <div className="w-24 h-24 shrink-0 rounded-lg overflow-hidden bg-gray-100">
+                                        <img
+                                            src={prediction.image_url}
+                                            alt={prediction.crops.crop_name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="w-24 h-24 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400">
+                                        <HistoryIcon size={24} />
+                                    </div>
+                                )}
+
+                                <div className="flex-1">
+                                    <div className="flex justify-between items-start mb-1">
+                                        <h3 className="font-bold text-gray-800">{prediction.crops.crop_name}</h3>
+                                        <span className={`text-xs px-2 py-1 rounded-full font-medium ${prediction.predicted_disease === 'Healthy'
+                                                ? 'bg-green-100 text-green-700'
+                                                : 'bg-red-100 text-red-700'
+                                            }`}>
+                                            {prediction.predicted_disease}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-gray-500 mb-2">{new Date(prediction.created_at).toLocaleDateString()}</p>
+
+                                    <div className="flex gap-2 text-xs">
+                                        <span className="bg-gray-100 px-2 py-1 rounded text-gray-600">Conf: {prediction.confidence}%</span>
+                                        <span className={`px-2 py-1 rounded ${prediction.severity === 'High' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'
+                                            }`}>Sev: {prediction.severity}</span>
+                                    </div>
+                                </div>
+                            </div>
                         ))}
                     </div>
                 )}
